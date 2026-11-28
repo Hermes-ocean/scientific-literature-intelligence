@@ -2,20 +2,22 @@
 
 这是一个可由 Codex 调用的 Agent Skill：它将论文按**原始章节**组织成教学式结构化笔记，并将结论回链到可复核的原文锚点。它不是自动判定科学真伪的摘要器，也不会在材料不可读取时猜测内容。
 
-当前版本：**0.1.0（预发布）**。版本记录见 `CHANGELOG.md`；尚未发布 GitHub 仓库。
+当前版本：**0.1.0（公开发布版）**。版本记录见 `CHANGELOG.md`。本项目已在 GitHub 公开发布。
+
+GitHub 仓库：https://github.com/Hermes-ocean/scientific-literature-intelligence
 
 ## 项目结构
 
 ```text
 scientific-literature-intelligence/
-├── SKILL.md, agents/       # Codex 调用规则和界面元数据
-├── scripts/                # 文档检查、渲染、Schema/笔记/锚点/证据校验
-├── templates/              # JSON Schema 和笔记模板
-├── references/             # 字段、证据和质量规则
-├── workflows/              # 各类论文阅读流程
-├── examples/               # 明确标注为虚构的最小示例
-├── evaluation/             # 评测方法和脱敏后的测试记录
-└── out/                    # 本机测试产物；默认由 .gitignore 排除
+├── SKILL.md
+├── agents/
+├── scripts/
+├── templates/
+├── references/
+├── workflows/
+├── examples/
+└── evaluation/
 ```
 
 ## 适用范围与安装
@@ -52,14 +54,10 @@ python -c "import json,jsonschema; jsonschema.validate(json.load(open('result.js
 
 ### 已实际运行的论文测试
 
-截至 2026-11-28，Gelli 2025 与 Kwon 2026 PDF 解析命令退出码为 0（17 页、43 页）；Hunt 2024 解析出 32 页和 manifest/normalized text，但因三处 U+FFFD 提示以退出码 2 结束。三篇论文的 JSON Schema、note、anchor 和 evidence 格式审计在第七轮记录中均为格式有效；证据审计仍将语义状态标为 `requires_review`。Gelli 专用结构回归检查退出码为 0。Hunt 的双栏阅读顺序和小写 Panel 自动定位仍有已记录限制；Kwon 补充材料缺失。详细命令、退出码和限制见 `out/seventh-round-final-audit/`（本机记录，不纳入公开包）及 `evaluation/` 中的脱敏记录。以上不是正式比赛案例结果，也不代表语义证据自动通过。
+截至 2026-11-28，Gelli 2025 与 Kwon 2026 PDF 解析命令退出码为 0（17 页、43 页）；Hunt 2024 解析出 32 页和 manifest/normalized text，但因三处 U+FFFD 提示以退出码 2 结束。三篇论文的 JSON Schema、note、anchor 和 evidence 格式审计在第七轮记录中均为格式有效；证据审计仍将语义状态标为 `requires_review`。Gelli 专用结构回归检查退出码为 0。Hunt 的双栏阅读顺序和小写 Panel 自动定位仍有已记录限制；Kwon 补充材料缺失。完整的本机测试记录保存在开发环境的 out/seventh-round-final-audit/ 中，不属于公开仓库。公开评测资料见 evaluation/ 目录中的脱敏记录。以上不是正式比赛案例结果，也不代表语义证据自动通过。
 
 已知限制：无需 OCR 的扫描件只能报告不可可靠提取；PDF 图像像素、复杂表格和公式的语义需要视觉/人工复核；解析器不调用任何付费 API。`out/` 仅保存本地生成物和真实论文测试结果，`.gitignore` 会阻止这些内容进入仓库。历史评估记录中的用户本机绝对路径已改为可替换占位符，测试结论和退出状态保留。
 
 ## 最小调用示例（虚构示例，非比赛结果）
 
 输入：`examples/minimal_input.md`；指令：“按原始章节阅读该示例，输出结构化笔记并核验它是否报告了对照组。” 预期结构是有效 JSON（见 `examples/sample_output.json`）和 Markdown（见 `examples/sample_notes.md`）。示例仅演示字段、状态与锚点，绝非真实论文或正式案例答案。
-
-## 发布到 GitHub
-
-先审查不含私人论文、密钥或输出，再在新建公开仓库执行 `git init`、`git add .`、`git commit -m "Initial Skill release"`，添加你自己的远程仓库并推送；最后用真实链接替换 `GITHUB_URL.txt` 第一行。
