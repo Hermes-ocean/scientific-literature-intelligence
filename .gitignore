@@ -1,0 +1,7 @@
+# Local papers, generated notes, manifests, screenshots, and test outputs may
+# contain private filenames or source text. Keep them out of repository uploads.
+/out/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
