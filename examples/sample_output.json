@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "input": {"input_id":"example-001","filename":"minimal_input.md","document_type":"markdown","language":"en"},
+  "task": {"task_type":"whole_paper_reading","user_request":"Example only: organize by original sections and check whether a control group is reported."},
+  "result": {
+    "main_result":"Fictional example: the source reports vehicle and Aurora-7 groups, but supplies no numerical data.",
+    "paper_card":{"study_design":{"status":"reported","value":"fictional two-group cell model","evidence_ids":["ev-001"]},"statistics":{"status":"not_reported","value":null,"evidence_ids":[]}},
+    "sections":[{"original_heading":"Methods","level":2,"purpose":"Describe fictional group assignment.","source_location":"section Methods","evidence_ids":["ev-001"]}],
+    "knowledge_items":[{"term":"vehicle","status":"reported","evidence_ids":["ev-001"]}],
+    "evidence_ledger":[{"evidence_id":"ev-001","claim_id":"cl-001","claim":"A vehicle control group is reported.","evidence_type":"methods_text","source_file":"minimal_input.md","page_number":1,"printed_page_number":null,"section":"Methods","subsection":null,"paragraph_id":null,"figure_id":null,"panel_id":null,"table_id":null,"formula_id":null,"source_excerpt":"Cells were assigned to vehicle or Aurora-7 (10 nM) for 24 h.","evidence_relation":"directly_supports","confidence":"high","verification_status":"verified"}]
+  },
+  "quality_control":{"section_coverage":"partial: fictional miniature source","field_completeness":"partial","anchor_validation":"pending local manifest check","unverified_claims":[],"conflicts":[],"missing_information":["not_reported_in_source: sample size and statistics"]},
+  "runtime":{"status":"success","warnings":["This is a fictional demonstration, not a real paper."],"errors":[],"manual_review_required":[]},
+  "uncertainty":["The source is deliberately minimal and cannot establish mechanism."]
+}

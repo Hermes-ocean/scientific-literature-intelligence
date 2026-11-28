@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scientific Literature Intelligence Result",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "input",
+    "task",
+    "result",
+    "quality_control",
+    "runtime",
+    "uncertainty"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "input_id",
+        "filename",
+        "document_type",
+        "language"
+      ],
+      "properties": {
+        "input_id": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "document_type": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "user_request"
+      ],
+      "properties": {
+        "task_type": {
+          "type": "string"
+        },
+        "user_request": {
+          "type": "string"
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "main_result",
+        "paper_card",
+        "sections",
+        "knowledge_items",
+        "evidence_ledger"
+      ],
+      "properties": {
+        "main_result": {
+          "type": "string"
+        },
+        "paper_card": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "status",
+              "value",
+              "evidence_ids"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "reported",
+                  "not_reported",
+                  "unable_to_determine",
+                  "not_applicable",
+                  "conflicting"
+                ]
+              },
+              "value": {},
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "original_heading"
+            ],
+            "properties": {
+              "original_heading": {
+                "type": "string"
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "knowledge_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "term"
+            ],
+            "properties": {
+              "term": {
+                "type": "string"
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "evidence_ledger": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      }
+    },
+    "quality_control": {
+      "type": "object",
+      "required": [
+        "section_coverage",
+        "field_completeness",
+        "anchor_validation",
+        "unverified_claims",
+        "conflicts",
+        "missing_information"
+      ],
+      "properties": {
+        "section_coverage": {
+          "type": "string"
+        },
+        "field_completeness": {
+          "type": "string"
+        },
+        "anchor_validation": {
+          "type": "string"
+        },
+        "unverified_claims": {
+          "type": "array"
+        },
+        "conflicts": {
+          "type": "array"
+        },
+        "missing_information": {
+          "type": "array"
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "status",
+        "warnings",
+        "errors",
+        "manual_review_required"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "success",
+            "partial",
+            "unable_to_determine",
+            "refused"
+          ]
+        },
+        "warnings": {
+          "type": "array"
+        },
+        "errors": {
+          "type": "array"
+        },
+        "manual_review_required": {
+          "type": "array"
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "array"
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": [
+        "evidence_id",
+        "claim_id",
+        "claim",
+        "evidence_type",
+        "source_file",
+        "source_excerpt",
+        "evidence_relation",
+        "confidence",
+        "verification_status"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string"
+        },
+        "claim_id": {
+          "type": "string"
+        },
+        "claim": {
+          "type": "string"
+        },
+        "evidence_type": {
+          "type": "string"
+        },
+        "source_file": {
+          "type": "string"
+        },
+        "page_number": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "printed_page_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "section": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subsection": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "paragraph_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "normalized_line_start": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "normalized_line_end": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "figure_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "panel_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "table_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "formula_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_excerpt": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "evidence_relation": {
+          "enum": [
+            "directly_supports",
+            "partially_supports",
+            "contradicts",
+            "contextualizes",
+            "does_not_establish"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "verification_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "needs_manual_review",
+            "not_verifiable"
+          ]
+        },
+        "claim_category": {
+          "enum": [
+            "Directly reported",
+            "Reasonable interpretation",
+            "Author interpretation",
+            "Author speculation",
+            "Not reported",
+            "Unable to determine"
+          ]
+        }
+      }
+    }
+  }
+}

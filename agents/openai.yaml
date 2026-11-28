@@ -1,0 +1,6 @@
+interface:
+  display_name: "Scientific Literature Intelligence"
+  short_description: "Evidence-traceable paper reading"
+  default_prompt: "Use $scientific-literature-intelligence to read the supplied paper in its original section structure with evidence-traceable notes."
+policy:
+  allow_implicit_invocation: true
