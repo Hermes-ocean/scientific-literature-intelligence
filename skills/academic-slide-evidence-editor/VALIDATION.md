@@ -1,0 +1,1 @@
+Synthetic development checks: eight build/migration checks passed in this run. Local edit changes only the selected slide XML; missing exact text is rejected. No official case performance or score claimed. Rendering was not validated locally; runtime must render and inspect every slide.
