@@ -6,6 +6,7 @@ Only unique exact a:t runs are accepted; ambiguous/multi-run edits require Agent
 """
 import hashlib
 import json
+import posixpath
 import sys
 import zipfile
 from pathlib import Path
@@ -18,9 +19,20 @@ def edit(source, changes, target):
     with zipfile.ZipFile(source) as z:
         original = {n: z.read(n) for n in z.namelist()}
     modified = dict(original)
+    ns = {'p': 'http://schemas.openxmlformats.org/presentationml/2006/main',
+          'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
+    presentation = etree.fromstring(original['ppt/presentation.xml'])
+    rels = {r.get('Id'): r.get('Target') for r in etree.fromstring(original['ppt/_rels/presentation.xml.rels'])}
+    ordered = []
+    for node in presentation.xpath('./p:sldIdLst/p:sldId', namespaces=ns):
+        dest = rels[node.get('{'+ns['r']+'}id')]
+        ordered.append(dest.lstrip('/') if dest.startswith('/') else posixpath.normpath('ppt/'+dest))
     records = []
     for change in changes:
-        name = 'ppt/slides/slide%d.xml' % int(change['slide'])
+        number = change['slide']
+        if type(number) is not int or not 1 <= number <= len(ordered):
+            raise ValueError('slide must be a valid 1-based presentation position')
+        name = ordered[number-1]
         root = etree.fromstring(modified[name])
         matches = root.xpath('//a:t[text()=$old]', namespaces={
             'a': 'http://schemas.openxmlformats.org/drawingml/2006/main'}, old=change['old'])
