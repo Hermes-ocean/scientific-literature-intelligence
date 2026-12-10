@@ -301,6 +301,8 @@ def build(planpath, output):
                 for ri, row in enumerate(rows):
                     for ci, val in enumerate(row):
                         text_set(table.cell(ri, ci), str(val), el)
+                if ph is not None:
+                    ph._element.getparent().remove(ph._element)
             elif kind == "chart":
                 data = CategoryChartData()
                 data.categories = el["categories"]
@@ -310,6 +312,8 @@ def build(planpath, output):
                     data.add_series(series["name"], series["values"])
                 types = {"column": XL_CHART_TYPE.COLUMN_CLUSTERED, "bar": XL_CHART_TYPE.BAR_CLUSTERED, "line": XL_CHART_TYPE.LINE}
                 slide.shapes.add_chart(types[el.get("chart_type", "column")], *rect, data)
+                if ph is not None:
+                    ph._element.getparent().remove(ph._element)
             else:
                 raise ValueError("Unsupported element type: " + str(kind))
         if spec.get("citation"):
@@ -323,6 +327,10 @@ def build(planpath, output):
                          "source_slide": spec.get("import_slide"), "sources": spec.get("sources", []),
                          "source_exception": spec.get("source_exception")})
         prs.save(str(output))  # Keep a usable partial deck if later pages fail.
+        write(output.parent / "evidence.json", {"case_id": plan.get("case_id"), "pages": evidence})
+        write(output.parent / "build-log.json", {"input_sha256": hashes, "output_sha256": sha(output),
+              "changes": changes, "warnings": warnings, "status": "building",
+              "scientific_validation": "not performed by script"})
     if plan.get("expected_slides") is not None and len(prs.slides) != plan["expected_slides"]:
         raise ValueError("Final count does not match expected_slides; partial deck retained")
     write(output.parent / "evidence.json", {"case_id": plan.get("case_id"), "pages": evidence})
