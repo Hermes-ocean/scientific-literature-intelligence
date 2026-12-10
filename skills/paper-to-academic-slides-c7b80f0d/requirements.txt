@@ -2,3 +2,4 @@ python-pptx>=1.0.2,<2
 # Python >=3.10. python-pptx installs lxml, Pillow, XlsxWriter and typing_extensions.
 # Optional external tools: LibreOffice (soffice), Poppler (pdftotext/pdftoppm), fontconfig.
 # Use environment/resources.yaml versions when the organizer provides a tested stack.
+# Optional: pypdf>=4,<7 for verify_delivery.py PDF page counts; use preinstalled version first.

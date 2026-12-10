@@ -53,3 +53,11 @@ Each slide's `sources` entries are free-form detailed records, preferably:
 Generated companions next to talk.pptx: `evidence.json` (case/page/claim/source map), `build-log.json` (input hashes, edits, warnings, library version). They do not replace the organizer's result.json contract. Audit exits 2 for structural errors, 0 otherwise; warnings still need review. Render exits nonzero on unavailable/failed PDF conversion and records whether PNGs were generated. Missing files or invalid plans fail with a readable JSON error on stderr; previous outputs are not silently deleted.
 
 Optional `duration_seconds` on the plan and `seconds` on individual slides make talk pacing checkable. The coverage checker verifies referenced local files, source locators, count, notes and planned timing; it cannot determine whether an excerpt actually supports a claim. Do not use `source_exception` to exempt scientific assertions. Navigation-only exceptions and synthetic demonstrations must explain why no scientific source applies.
+
+Version 1.2 chart options: `category_axis_title`, `value_axis_title` (include units), `label_font_size` (default 14), `number_format` (Excel style), `minimum_scale`, `maximum_scale`. A legend is enabled for multiple series. Set scales from the scientific comparison; never adjust scales to exaggerate differences. Error bars, scatter and survival plots require other native tooling or faithful source figures.
+
+After final editing and real export, run:
+```
+python "$SKILL/scripts/verify_delivery.py" --deck /app/output/talk.pptx --plan /app/work/plan.json --evidence /app/output/evidence.json --result /app/output/result.json --pdf /app/output/preview/talk.pdf --out /app/output/delivery-check.json
+```
+This verifies real artifacts and produces hashes. Exit 2 means a mechanical error; warnings require review. The optional pypdf package enables real PDF page counting; otherwise use pdfinfo/the organizer renderer. A missing PDF is a reported error, not synthesized output. Original task-specific output fields remain the Agent's responsibility.

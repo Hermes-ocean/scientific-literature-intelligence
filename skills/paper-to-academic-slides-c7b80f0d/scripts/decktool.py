@@ -311,7 +311,22 @@ def build(planpath, output):
                         raise ValueError("Chart category/series length mismatch")
                     data.add_series(series["name"], series["values"])
                 types = {"column": XL_CHART_TYPE.COLUMN_CLUSTERED, "bar": XL_CHART_TYPE.BAR_CLUSTERED, "line": XL_CHART_TYPE.LINE}
-                slide.shapes.add_chart(types[el.get("chart_type", "column")], *rect, data)
+                chart = slide.shapes.add_chart(types[el.get("chart_type", "column")], *rect, data).chart
+                chart.has_legend = len(el['series']) > 1
+                if chart.has_legend:
+                    chart.legend.include_in_layout = False
+                    chart.legend.font.size = Pt(el.get('label_font_size', 14))
+                for axis, key in ((chart.category_axis, 'category_axis_title'),
+                                  (chart.value_axis, 'value_axis_title')):
+                    axis.tick_labels.font.size = Pt(el.get('label_font_size', 14))
+                    if el.get(key):
+                        axis.has_title = True
+                        text_set(axis.axis_title, el[key], {'font_size': el.get('label_font_size', 14)})
+                if el.get('number_format'):
+                    chart.value_axis.tick_labels.number_format = el['number_format']
+                for key in ('minimum_scale', 'maximum_scale'):
+                    if key in el:
+                        setattr(chart.value_axis, key, float(el[key]))
                 if ph is not None:
                     ph._element.getparent().remove(ph._element)
             else:
@@ -360,7 +375,7 @@ def audit(deck, planpath=None):
                 if target not in names:
                     issue("error", "broken_relationship", part=rp, target=target)
     for i, slide in enumerate(prs.slides, 1):
-        if not slide.has_notes_slide or not slide.notes_slide.notes_text_frame or not slide.notes_slide.notes_text_frame.text.strip():
+        if not slide.has_notes_slide or not slide.notes_slide.notes_text_frame or not slide.notes_slide.notes_text_frame.text.split('SOURCE LOCATORS')[0].strip():
             issue("warning", "missing_notes", slide=i)
         for s in slide.shapes:
             if min(s.left, s.top) < -Inches(0.02) or s.left + s.width > prs.slide_width + Inches(0.02) or s.top + s.height > prs.slide_height + Inches(0.02):
@@ -397,7 +412,8 @@ def audit(deck, planpath=None):
             actual = prs.slides[i].slide_layout
             expected = layouts(t)[spec["layout"]]
             # Canonical master XML verifies actual inheritance beyond a layout name.
-            if actual.name != expected.name or actual.slide_master._element.xml != expected.slide_master._element.xml:
+            if (actual.name != expected.name or actual._element.xml != expected._element.xml
+                    or actual.slide_master._element.xml != expected.slide_master._element.xml):
                 issue("error", "template_inheritance_mismatch", slide=i + 1)
             if not spec.get("sources") and not spec.get("source_exception"):
                 issue("warning", "missing_scientific_source_map", slide=i + 1)
