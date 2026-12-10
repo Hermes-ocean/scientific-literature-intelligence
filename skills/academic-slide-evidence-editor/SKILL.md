@@ -17,6 +17,8 @@ Produce the requested scientific talk, not a generic paper summary. Read the act
 
 ## Establish the scientific and page plan
 
+Read [narrative and scientific review](references/narrative-review.md) now. Add role, speaking_seconds and transition to each planned page. Before final delivery run `python SKILL/scripts/evidence_gate.py /app/work/plan.json --output-dir /app/output`; resolve errors or report honest partial status. This verifies evidence coverage and artifact existence, not scientific truth or visual quality.
+
 Read the **whole** paper: abstract, methods, results, figures/captions, limitations and supplements if relevant. Use `pdftotext -layout`; render pages or OCR when text is absent or reading order fails. Check numbers against their actual table/caption/context, not abstract shorthand. Never fabricate missing values, panels, significance, error bars or participant counts.
 
 Create `/app/work/plan.json` following [the plan interface](references/plan-interface.md). It is an intermediate, not a replacement for the actual deck. Each page needs a distinct claim, purpose in the argument, selected target layout, readable evidence, source locator and speaking notes. Separate reported results from interpretation and limitations. Match the requested duration and count; do not impose an arbitrary outline. For a typical talk cover research gap → question → method → decisive evidence → interpretation → limitations → conclusion, while following any supplied order.
