@@ -37,10 +37,28 @@ def check(plan_path, output_dir):
             warnings.append({'slide': i, 'message': 'Check that visible citations exist in native page content'})
     required = ['result.json', 'evidence.json', 'page-review.json']
     for name in required:
-        if not (output_dir/name).is_file(): error(None, 'Missing '+name)
-    if not list(output_dir.rglob('*.pptx')): error(None, 'Missing editable deck')
+        file = output_dir/name
+        if not file.is_file(): error(None, 'Missing '+name)
+        else:
+            try:
+                value = json.loads(file.read_text(encoding='utf-8-sig'))
+                if name == 'result.json' and (not isinstance(value, dict) or value.get('case_id') != plan.get('case_id')):
+                    error(None, 'result.json case_id mismatch')
+            except (ValueError, OSError): error(None, 'Invalid JSON: '+name)
+    decks = list(output_dir.rglob('*.pptx'))
+    if not decks: error(None, 'Missing editable deck')
+    for deck in decks:
+        try:
+            from pptx import Presentation
+            prs = Presentation(deck)
+            if plan.get('expected_slides') is not None and len(prs.slides) != plan['expected_slides']:
+                error(None, 'Deck slide count mismatch: '+str(deck))
+        except Exception as exc: error(None, 'Unreadable deck: '+str(exc))
     if not list(output_dir.rglob('*.pdf')) and not list(output_dir.rglob('*.png')):
         error(None, 'Missing real rendered previews')
+    for preview in list(output_dir.rglob('*.pdf')) + list(output_dir.rglob('*.png')):
+        magic = b'%PDF-' if preview.suffix == '.pdf' else b'\x89PNG\r\n\x1a\n'
+        if not preview.read_bytes().startswith(magic): error(None, 'Invalid preview signature: '+str(preview))
     artifacts = [{'path': str(p.relative_to(output_dir)), 'bytes': p.stat().st_size,
                   'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
                  for p in sorted(output_dir.rglob('*')) if p.is_file() and p.name != 'delivery-check.json']
