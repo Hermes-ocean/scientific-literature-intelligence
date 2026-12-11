@@ -447,7 +447,21 @@ def render(deck, outdir):
                         dest = outdir / img.name
                         shutil.copy2(img, dest)
                         logs["pngs"].append(str(dest))
-        logs["status"] = "pdf_and_png" if logs["pngs"] else "pdf_only"
+        if not logs['pngs']:
+            try:
+                import fitz
+                with fitz.open(finalpdf) as doc:
+                    for index, page in enumerate(doc, 1):
+                        dest = outdir / ('slide-%03d.png' % index)
+                        page.get_pixmap(dpi=110, alpha=False).save(dest)
+                        logs['pngs'].append(str(dest))
+                logs['png_backend'] = 'PyMuPDF'
+            except ImportError:
+                logs['png_warning'] = 'Install PyMuPDF or provide pdftoppm for PNG review'
+        expected = len(Presentation(str(deck)).slides)
+        logs['expected_pages'] = expected
+        logs['preview_count_matches'] = len(logs['pngs']) == expected
+        logs["status"] = "pdf_and_png" if logs["pngs"] and logs['preview_count_matches'] else "pdf_only_or_incomplete_png"
         logs["visual_review"] = "required; not performed by converter"
         return logs
     finally:
