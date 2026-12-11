@@ -17,6 +17,8 @@ Produce the requested scientific talk, not a generic paper summary. Read the act
 
 ## Establish the scientific and page plan
 
+When pypdf is available, run `python SKILL/scripts/paper_evidence.py index /input/paper.pdf /app/work/paper-pages.json` for each actual source. Read the extracted pages with their page numbers; inspect original figures and captions visually. Blank/sparse pages need OCR or direct inspection. Before final delivery run `python SKILL/scripts/paper_evidence.py verify /app/work/plan.json /app/output/source-check.json`. Correct invalid pages and missing files. Resolve unmatched excerpts against the actual page image: PDF reading order and OCR can break literal matches. A text match proves occurrence only, not scientific support. Preserve unresolved uncertainties honestly; never rewrite source excerpts merely to make a check pass. If pypdf is unavailable use the provided PDF extraction tool with page delimiters and perform the same comparisons manually.
+
 Read [scientific-story.md](references/scientific-story.md) for the claim ledger, page allocation, scientific figure handling and speaker-note method. Use it to decide the content before coding the deck. The goal is a coherent, audience-appropriate scientific argument with readable decisive evidence; filling a template alone is insufficient.
 
 Read the **whole** paper: abstract, methods, results, figures/captions, limitations and supplements if relevant. Use `pdftotext -layout`; render pages or OCR when text is absent or reading order fails. Check numbers against their actual table/caption/context, not abstract shorthand. Never fabricate missing values, panels, significance, error bars or participant counts.
