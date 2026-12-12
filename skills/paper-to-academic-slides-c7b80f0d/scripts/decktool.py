@@ -235,6 +235,8 @@ def build(planpath, output):
             source = path(imp["path"])
             hashes[str(source)] = sha(source)
             src = Presentation(str(source))
+            original = {s.shape_id: (s.left,s.top,s.width,s.height)
+                        for s in src.slides[int(imp["slide"])-1].shapes}
             sx, sy = prs.slide_width / src.slide_width, prs.slide_height / src.slide_height
             import_native(output, source, int(imp["slide"]), str(layout.part.partname), n)
             prs = Presentation(str(output))
@@ -242,8 +244,13 @@ def build(planpath, output):
             available = list(slide.slide_layout.placeholders)
             used = set()
             for sh in slide.shapes:
-                sh.left, sh.top = round(sh.left * sx), round(sh.top * sy)
-                sh.width, sh.height = round(sh.width * sx), round(sh.height * sy)
+                x,y,w,h = original[sh.shape_id]
+                sh.left, sh.top = round(x * sx), round(y * sy)
+                sh.width, sh.height = round(w * sx), round(h * sy)
+                if sh.shape_type == 13 and sx != sy:
+                    factor = min(sx,sy)
+                    sh.width, sh.height = round(w*factor),round(h*factor)
+                    sh.left, sh.top = round(x*sx+w*(sx-factor)/2),round(y*sy+h*(sy-factor)/2)
                 if sh.is_placeholder:
                     typ = sh.placeholder_format.type
                     match = next((p for p in available if p.placeholder_format.type == typ and p.placeholder_format.idx not in used), None)
@@ -337,8 +344,13 @@ def build(planpath, output):
         if "notes" in spec or "import_slide" not in spec:
             notes = slide.notes_slide.notes_text_frame
             if notes is not None:
-                notes.text = spec.get("notes", "") + "\n\nSOURCE LOCATORS\n" + json.dumps(spec.get("sources", []), ensure_ascii=False)
-        evidence.append({"slide": n, "claim": spec.get("title"), "layout": idx,
+                refs = [' · '.join(str(s[k]) if k!='pdf_page' else 'PDF p. '+str(s[k])
+                                   for k in ('file','pdf_page','section','figure','table','data_locator','uncertainty')
+                                   if s.get(k)) for s in spec.get('sources',[])]
+                notes.text = spec.get("notes", "") + ("\n\nSOURCE LOCATORS\n" + "\n".join(refs) if refs else "")
+        evidence.append({"slide": n, "claim": spec.get("claim") or spec.get("title") or (slide.shapes.title.text if slide.shapes.title is not None else None), "layout": idx,
+                         "role": spec.get("role"), "seconds": spec.get("seconds"), "citation": spec.get("citation"),
+                         "uncertainty": spec.get("uncertainty"), "changes": spec.get("changes", []),
                          "source_slide": spec.get("import_slide"), "sources": spec.get("sources", []),
                          "source_exception": spec.get("source_exception")})
         prs.save(str(output))  # Keep a usable partial deck if later pages fail.
